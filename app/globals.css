@@ -1,0 +1,251 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Token warna Tre-x Gmail - sumber: PRD1.md §2.
+ * Nilai channel RGB supaya bisa dipakai dengan opacity Tailwind (`bg-ink/60`).
+ * Nama lama (bg/surface/ink/line/muted) dipertahankan: banyak komponen sudah memakainya.
+ */
+:root {
+  color-scheme: light;
+  --bg: 251 244 221;        /* trex-paper */
+  --surface: 255 255 255;   /* white */
+  --ink: 36 26 4;          /* trex-ink setelah dicampur paper, teks aman di kaca terang */
+  --ink-soft: 110 76 0;     /* trex-deep */
+  --line: 201 185 140;      /* trex-sage */
+  --muted: 140 123 82;     /* trex-olive */
+  --focus: 154 108 0;       /* trex-forest */
+  --danger-ink: 196 30 30;  /* trex-red-ink: teks kecil di atas kaca merah samar */
+
+  /* Kaca - PRD1.md §3.1 */
+  --glass-fill: 255 255 255 / 0.45;
+  --glass-fill-strong: 255 255 255 / 0.7;
+  --glass-border: 255 255 255 / 0.6;
+  --glass-shadow: 110 76 0 / 0.22;
+  --glass-blur: 22px;
+  --glass-blur-strong: 28px;
+  --glass-solid: 251 244 221; /* cadangan tanpa backdrop-filter: trex-paper */
+
+  --tint-green: 154 108 0 / 0.16;
+  --tint-green-border: 212 160 23 / 0.34;
+  --tint-red: 244 40 40 / 0.12;
+  --tint-red-border: 244 40 40 / 0.28;
+  --tint-dark: 43 31 6 / 0.55;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: 43 31 6;            /* trex-jungle */
+  --surface: 110 76 0;      /* trex-deep */
+  --ink: 251 244 221;       /* trex-paper */
+  --ink-soft: 240 230 205;  /* sage diterangkan agar kontras >= 4,5:1 di atas kaca gelap */
+  --line: 140 123 82;      /* trex-olive */
+  --muted: 201 185 140;     /* trex-sage */
+  --focus: 245 215 110;     /* trex-lime */
+  --danger-ink: 255 205 205; /* tint merah terang untuk teks kecil di mode gelap */
+
+  --glass-fill: 255 255 255 / 0.08;
+  --glass-fill-strong: 255 255 255 / 0.14;
+  --glass-border: 255 255 255 / 0.18;
+  --glass-shadow: 0 0 0 / 0.45;
+  --glass-solid: 110 76 0;  /* cadangan: trex-deep */
+
+  --tint-green: 212 160 23 / 0.2;
+  --tint-green-border: 245 215 110 / 0.26;
+  --tint-red: 244 40 40 / 0.16;
+  --tint-red-border: 244 40 40 / 0.34;
+  --tint-dark: 43 31 6 / 0.7;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: rgb(var(--bg));
+    color: rgb(var(--ink));
+  }
+
+  /* Kontrol aktif selalu bisa diklik; kontrol mati menolak kursornya. */
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  [role='button'],
+  [role='tab'],
+  [role='switch'] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* Fokus keyboard: selalu cincin 2 px di atas kaca. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--focus));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: rgb(var(--focus) / 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Lenis: scroll halus ditangani JS, jadi scroll-behavior bawaan browser dimatikan. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+@layer components {
+  /*
+   * Kaca cair: latar setengah tembus, blur, tepi 1 px, sorot atas, bayangan hijau.
+   * Semua kelas kaca WAJIB punya cadangan tanpa backdrop-filter (lihat di bawah).
+   */
+  .glass,
+  .glass-strong,
+  .glass-tint-green,
+  .glass-tint-red,
+  .glass-dark {
+    border: 1px solid rgb(var(--glass-border));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      0 24px 48px -24px rgb(var(--glass-shadow));
+    background-color: rgb(var(--glass-fill));
+  }
+
+  .glass-strong {
+    background-color: rgb(var(--glass-fill-strong));
+    -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(150%);
+    backdrop-filter: blur(var(--glass-blur-strong)) saturate(150%);
+  }
+
+  .glass-tint-green {
+    background-color: rgb(var(--tint-green));
+    border-color: rgb(var(--tint-green-border));
+  }
+
+  .glass-tint-red {
+    background-color: rgb(var(--tint-red));
+    border-color: rgb(var(--tint-red-border));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 18px 36px -24px rgb(244 40 40 / 0.35);
+  }
+
+  .glass-dark {
+    background-color: rgb(var(--tint-dark));
+    border-color: rgb(255 255 255 / 0.16);
+    -webkit-backdrop-filter: blur(24px) saturate(120%);
+    backdrop-filter: blur(24px) saturate(120%);
+  }
+
+  /* Sorot tepi atas untuk panel kaca yang dibuat manual. */
+  .glass-sheen {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      0 24px 48px -24px rgb(var(--glass-shadow));
+  }
+
+  /* Kaca yang bisa ditekan/di-hover: hanya transform & warna. */
+  .glass-lift {
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  .glass-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/*
+ * Cadangan kaca: tanpa backdrop-filter (peramban lama) atau bila pengguna meminta
+ * transparansi dikurangi. Isi jadi warna pekat, tepi tetap ada.
+ */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong,
+  .glass-tint-green,
+  .glass-tint-red,
+  .glass-dark {
+    background-color: rgb(var(--glass-solid));
+    border-color: rgb(var(--line) / 0.55);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong,
+  .glass-tint-green,
+  .glass-tint-red,
+  .glass-dark {
+    background-color: rgb(var(--glass-solid));
+    border-color: rgb(var(--line) / 0.55);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Grain halus untuk latar aurora (PRD1.md §7.3). */
+.grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Motif sisik T-Rex: pola busur tipis, opacity rendah (PRD1.md §1.1). */
+.scale-field {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><g fill='none' stroke='%23A1B4A1' stroke-opacity='0.5' stroke-width='1'><path d='M0 20a10 10 0 0 1 20 0'/><path d='M-10 10a10 10 0 0 1 20 0'/><path d='M10 10a10 10 0 0 1 20 0'/></g></svg>");
+  background-size: 20px 20px;
+}
+
+/* Retakan fosil untuk footer gelap (PRD1.md §1.1). */
+.fossil-cracks {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='220' viewBox='0 0 420 220'><g fill='none' stroke='%23A1B4A1' stroke-opacity='0.16' stroke-width='1'><path d='M-20 40l70 26 44-18 52 34 66-22 58 30 70-16 60 24'/><path d='M-10 150l52-28 46 12 44-32 60 26 48-14 60 22 70-18'/><path d='M120 6l18 46-22 34 30 32-16 40 22 42'/><path d='M300 2l-14 44 20 30-24 36 18 38-12 40'/></g></svg>");
+  background-size: 420px 220px;
+}
+
+/* Skala tipografi: judul besar memakai font display yang sudah ada. */
+.h-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+/* Angka statistik besar (PRD1.md §4). */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Area sentuh minimal 44 px untuk tombol ikon. */
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
+}
